@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DeepSeek Harness（dsh）项目介绍：一个基于 Cordis、插件化、可组合的智能体运行时。">
+  <title>DeepSeek Harness · 项目介绍</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0d1b2e;
+      --panel-2: #12243b;
+      --text: #e8f0fb;
+      --muted: #9cafc7;
+      --line: #23405f;
+      --cyan: #62e6e3;
+      --blue: #7ca9ff;
+      --purple: #b599ff;
+      --orange: #ffb86b;
+      --green: #7ce5a4;
+      --shadow: 0 24px 80px rgb(0 0 0 / .26);
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 80% 0%, rgb(47 111 150 / .24), transparent 34rem),
+        radial-gradient(circle at 0% 30%, rgb(93 70 155 / .18), transparent 30rem),
+        var(--bg);
+      font: 16px/1.7 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin: auto; }
+    .hero { min-height: 680px; display: grid; align-items: center; position: relative; overflow: hidden; }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; opacity: .24; pointer-events: none;
+      background-image: linear-gradient(rgb(124 169 255 / .08) 1px, transparent 1px), linear-gradient(90deg, rgb(124 169 255 / .08) 1px, transparent 1px);
+      background-size: 48px 48px; mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 70px; position: relative; }
+    .eyebrow { color: var(--cyan); letter-spacing: .16em; text-transform: uppercase; font-size: .78rem; font-weight: 750; }
+    h1 { font-size: clamp(3rem, 7vw, 6.4rem); line-height: .98; letter-spacing: -.07em; margin: 18px 0 28px; }
+    h1 span { color: var(--cyan); }
+    .lead { max-width: 670px; color: var(--muted); font-size: clamp(1.08rem, 2vw, 1.35rem); }
+    .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0; }
+    .badge { border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; color: var(--muted); background: rgb(18 36 59 / .58); font-size: .9rem; }
+    .badge strong { color: var(--text); }
+    .hero-art { align-self: center; filter: drop-shadow(0 28px 32px rgb(0 0 0 / .28)); }
+    .hero-art svg { width: 100%; height: auto; }
+    nav { position: sticky; top: 0; z-index: 5; border-block: 1px solid rgb(35 64 95 / .8); background: rgb(7 17 31 / .84); backdrop-filter: blur(18px); }
+    nav .wrap { display: flex; gap: 22px; overflow-x: auto; padding: 13px 0; white-space: nowrap; }
+    nav a { color: var(--muted); font-size: .9rem; }
+    nav a:hover { color: var(--text); }
+    section { padding: 92px 0; }
+    .section-kicker { color: var(--blue); font-weight: 750; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+    h2 { font-size: clamp(2rem, 4vw, 3.3rem); line-height: 1.08; letter-spacing: -.045em; margin: 10px 0 15px; }
+    h3 { line-height: 1.2; margin: 0 0 9px; }
+    .section-intro { color: var(--muted); max-width: 780px; margin-bottom: 36px; }
+    .panel { background: linear-gradient(145deg, rgb(18 36 59 / .9), rgb(13 27 46 / .86)); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+    .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .principle { padding: 25px; }
+    .icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: rgb(98 230 227 / .13); color: var(--cyan); font-size: 1.25rem; margin-bottom: 18px; }
+    .principle p, .card p, .timeline p { color: var(--muted); margin: 0; }
+    .architecture { padding: 24px; overflow: hidden; }
+    .architecture svg { display: block; width: 100%; min-width: 720px; height: auto; }
+    .caption { color: var(--muted); font-size: .9rem; margin: 15px 4px 0; }
+    .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 26px; }
+    .flow-item { min-height: 130px; padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); position: relative; }
+    .flow-item:not(:last-child)::after { content: "→"; color: var(--cyan); position: absolute; right: -18px; top: 42px; font-size: 1.6rem; z-index: 1; }
+    .num { color: var(--cyan); font-size: .78rem; font-weight: 800; }
+    .flow-item h3 { font-size: 1rem; margin-top: 8px; }
+    .flow-item p { color: var(--muted); font-size: .87rem; line-height: 1.45; }
+    .matrix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card { padding: 21px; min-height: 175px; }
+    .card .label { color: var(--orange); font-size: .78rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .card h3 { margin-top: 10px; }
+    .card code, code { color: var(--cyan); background: rgb(0 0 0 / .2); border-radius: 5px; padding: 2px 5px; font-size: .9em; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+    .terminal { padding: 26px; background: #050c16; border: 1px solid var(--line); border-radius: 18px; font: .92rem/1.8 "SFMono-Regular", Consolas, monospace; box-shadow: var(--shadow); }
+    .terminal .comment { color: #66809f; } .terminal .prompt { color: var(--green); } .terminal .out { color: var(--muted); }
+    .timeline { border-left: 2px solid var(--line); padding-left: 26px; }
+    .timeline-item { position: relative; margin: 0 0 25px; }
+    .timeline-item::before { content: ""; width: 10px; height: 10px; border: 3px solid var(--cyan); background: var(--bg); border-radius: 50%; position: absolute; left: -33px; top: 6px; }
+    .timeline-item h3 { font-size: 1.05rem; }
+    .timeline-item span { color: var(--purple); font-size: .8rem; font-weight: 750; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; }
+    table { border-collapse: collapse; width: 100%; min-width: 700px; background: rgb(13 27 46 / .72); }
+    th, td { text-align: left; border-bottom: 1px solid rgb(35 64 95 / .7); padding: 15px 18px; vertical-align: top; }
+    th { color: var(--cyan); font-size: .85rem; letter-spacing: .04em; background: rgb(18 36 59 / .8); }
+    td { color: var(--muted); } td:first-child { color: var(--text); font-weight: 700; }
+    .cta { padding: 42px; text-align: center; background: linear-gradient(120deg, rgb(48 103 123 / .5), rgb(72 52 129 / .55)); }
+    .cta p { color: var(--muted); max-width: 650px; margin: 0 auto 24px; }
+    .button { display: inline-block; color: #07111f; background: var(--cyan); border-radius: 10px; padding: 11px 18px; font-weight: 800; }
+    footer { color: var(--muted); border-top: 1px solid var(--line); padding: 35px 0 55px; font-size: .9rem; }
+    @media (max-width: 860px) {
+      .hero-grid, .split { grid-template-columns: 1fr; gap: 25px; }
+      .hero { min-height: auto; padding: 100px 0 70px; }
+      .hero-art { max-width: 560px; }
+      .principles { grid-template-columns: 1fr; }
+      .matrix { grid-template-columns: repeat(2, 1fr); }
+      .flow { grid-template-columns: 1fr; }
+      .flow-item { min-height: auto; }
+      .flow-item:not(:last-child)::after { content: "↓"; right: 18px; top: auto; bottom: -25px; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 28px, 1160px); }
+      section { padding: 65px 0; }
+      .matrix { grid-template-columns: 1fr; }
+      .architecture { margin-inline: -14px; border-radius: 0; border-inline: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">DeepSeek AI · Open Source Agent Runtime</div>
+        <h1>DeepSeek<br><span>Harness</span></h1>
+        <p class="lead">一个面向真实工作流的智能体运行时与插件生态。它把模型、工具、会话、持久化、浏览器界面和自动化协议组合成可替换、可观测、可扩展的系统。</p>
+        <div class="badges">
+          <span class="badge"><strong>版本</strong> 0.1.1-rc.2</span>
+          <span class="badge"><strong>许可证</strong> MIT</span>
+          <span class="badge"><strong>运行时</strong> Node.js 22.19+</span>
+          <span class="badge"><strong>核心思想</strong> Everything is a plugin</span>
+        </div>
+        <a class="button" href="#quick-start">开始了解 →</a>
+      </div>
+      <div class="hero-art" aria-label="插件化智能体示意图">
+        <svg viewBox="0 0 560 470" role="img">
+          <defs>
+            <linearGradient id="core" x1="0" x2="1"><stop stop-color="#62e6e3"/><stop offset="1" stop-color="#7ca9ff"/></linearGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <g fill="none" stroke="#23405f" stroke-width="2">
+            <path d="M280 235 L84 90 M280 235 L476 90 M280 235 L84 380 M280 235 L476 380"/>
+            <circle cx="280" cy="235" r="164" stroke-dasharray="5 10" opacity=".9"/>
+            <circle cx="280" cy="235" r="112" stroke="#62e6e3" opacity=".3"/>
+          </g>
+          <g filter="url(#glow)">
+            <circle cx="280" cy="235" r="78" fill="#0d1b2e" stroke="url(#core)" stroke-width="3"/>
+            <text x="280" y="226" fill="#e8f0fb" text-anchor="middle" font-size="20" font-weight="700">dsh</text>
+            <text x="280" y="250" fill="#9cafc7" text-anchor="middle" font-size="13">Agent Runtime</text>
+          </g>
+          <g font-family="system-ui" text-anchor="middle">
+            <g><rect x="28" y="50" width="112" height="72" rx="14" fill="#12243b" stroke="#7ca9ff"/><text x="84" y="80" fill="#7ca9ff" font-size="13">LLM</text><text x="84" y="101" fill="#9cafc7" font-size="11">模型适配器</text></g>
+            <g><rect x="420" y="50" width="112" height="72" rx="14" fill="#12243b" stroke="#b599ff"/><text x="476" y="80" fill="#b599ff" font-size="13">Tools</text><text x="476" y="101" fill="#9cafc7" font-size="11">能力工具</text></g>
+            <g><rect x="28" y="344" width="112" height="72" rx="14" fill="#12243b" stroke="#ffb86b"/><text x="84" y="374" fill="#ffb86b" font-size="13">Session</text><text x="84" y="395" fill="#9cafc7" font-size="11">可恢复会话</text></g>
+            <g><rect x="420" y="344" width="112" height="72" rx="14" fill="#12243b" stroke="#7ce5a4"/><text x="476" y="374" fill="#7ce5a4" font-size="13">Plugins</text><text x="476" y="395" fill="#9cafc7" font-size="11">可组合扩展</text></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <nav aria-label="页面导航"><div class="wrap">
+    <a href="#why">项目定位</a><a href="#architecture">总体架构</a><a href="#flow">一次任务</a><a href="#ecosystem">能力地图</a><a href="#quick-start">快速开始</a><a href="#for-developers">开发者</a><a href="#links">项目资源</a>
+  </div></nav>
+
+  <main>
+    <section id="why">
+      <div class="wrap">
+        <div class="section-kicker">01 · Why dsh</div>
+        <h2>把智能体从“脚本”<br>提升为“可组合运行时”</h2>
+        <p class="section-intro">DeepSeek Harness（简称 dsh）是 DeepSeek AI 开源的 agent harness。它不把模型调用、工具执行和用户界面写死在一条流程里，而是通过 Cordis 的插件机制，把每项能力放进可独立替换的组件中。</p>
+        <div class="principles">
+          <article class="panel principle"><div class="icon">✦</div><h3>一切皆插件</h3><p>模型适配器、工具注册表、会话日志、Agent Loop、审批策略和 UI 都是插件。插件可以通过服务、事件和可逆 effect 参与系统。</p></article>
+          <article class="panel principle"><div class="icon">↗</div><h3>组合优于分叉</h3><p>profile 叠加 bundle 和 patch，按层构建运行时。替换一个 provider 即可改变对应能力，不需要复制整套应用。</p></article>
+          <article class="panel principle"><div class="icon">◴</div><h3>日志即上下文</h3><p>会话事件是可持久化事实，也是模型历史、恢复、分叉、回放、遥测和 UI 投影的共同来源。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="wrap">
+        <div class="section-kicker">02 · Architecture</div>
+        <h2>一棵由配置驱动的插件树</h2>
+        <p class="section-intro">运行中的 dsh 由有序 layer 组成。底层提供通用能力，上层通过 patch 替换或新增配置行；插件通过 Service Definition、Provider 和 Consumer 形成可替换的能力闭环。</p>
+        <div class="panel architecture">
+          <svg viewBox="0 0 1060 410" aria-label="dsh 分层架构图">
+            <defs><linearGradient id="layer" x1="0" x2="1"><stop stop-color="#12243b"/><stop offset="1" stop-color="#19314d"/></linearGradient></defs>
+            <g font-family="system-ui">
+              <rect x="30" y="30" width="1000" height="68" rx="14" fill="url(#layer)" stroke="#b599ff"/><text x="55" y="59" fill="#b599ff" font-size="12" font-weight="700">USER / HOST</text><text x="55" y="82" fill="#e8f0fb" font-size="16">home-level patch · --patch overlay · UI / CLI / ACP clients</text>
+              <rect x="30" y="116" width="1000" height="68" rx="14" fill="url(#layer)" stroke="#7ca9ff"/><text x="55" y="145" fill="#7ca9ff" font-size="12" font-weight="700">PROFILE</text><text x="55" y="168" fill="#e8f0fb" font-size="16">web / headless · preset · out-of-tree plugins · cordis.patch.yml</text>
+              <rect x="30" y="202" width="1000" height="68" rx="14" fill="url(#layer)" stroke="#62e6e3"/><text x="55" y="231" fill="#62e6e3" font-size="12" font-weight="700">BUNDLE</text><text x="55" y="254" fill="#e8f0fb" font-size="16">dsh-base · dsh-web-app · dsh-headless · 可安装 patch layer</text>
+              <rect x="30" y="288" width="1000" height="88" rx="14" fill="#07111f" stroke="#23405f"/><text x="55" y="319" fill="#ffb86b" font-size="12" font-weight="700">CORDIS CONTEXT</text><text x="55" y="347" fill="#e8f0fb" font-size="16">Service Registry · Event Map · Waterfalls · Reversible Effects</text><text x="55" y="369" fill="#9cafc7" font-size="13">ctx.llm · ctx.tools · ctx.sessions · ctx.agents · ctx.fs · ctx.shell · ctx.subagents …</text>
+              <g stroke="#62e6e3" stroke-width="2" fill="#62e6e3"><path d="M530 98v18M530 184v18M530 270v18"/><path d="m524 108 6 8 6-8M524 194l6 8 6-8M524 280l6 8 6-8"/></g>
+            </g>
+          </svg>
+          <p class="caption">配置叠加顺序：bundle → profile patch → home patch → <code>--patch</code>。使用 <code>dsh --profile web --dump-config</code> 查看实际启动树。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="flow">
+      <div class="wrap">
+        <div class="section-kicker">03 · Runtime Flow</div>
+        <h2>一次任务如何完成</h2>
+        <p class="section-intro">dsh 将一次用户任务组织为 turn，将每次模型请求及其工具调用组织为 step。关键状态写入 session event log，实时扩展点则通过 agent、tools 和 capability 事件提供。</p>
+        <div class="flow">
+          <article class="flow-item"><div class="num">01 / INPUT</div><h3>进入 Inbox</h3><p>用户消息或外部注入进入 Agent 的统一 inbox，并触发一次 turn。</p></article>
+          <article class="flow-item"><div class="num">02 / PREPARE</div><h3>组装请求</h3><p>Prompt sections、工具 schema 和上下文由插件共同组装。</p></article>
+          <article class="flow-item"><div class="num">03 / MODEL</div><h3>请求模型</h3><p>Agent Loop 调用可替换的 LLM adapter，流式事件保留原始输出。</p></article>
+          <article class="flow-item"><div class="num">04 / EXECUTE</div><h3>执行工具</h3><p>工具经过 pre-execute、execute、post-execute 管线并产生结果。</p></article>
+          <article class="flow-item"><div class="num">05 / CONTINUE</div><h3>继续或结束</h3><p>工具若产生后续工作则开始下一 step，否则关闭 turn 并持久化。</p></article>
+        </div>
+        <div class="panel architecture" style="margin-top:28px">
+          <svg viewBox="0 0 1060 100" aria-label="事件流示意图">
+            <g font-family="system-ui" font-size="14"><text x="20" y="25" fill="#9cafc7">durable session events</text><path d="M20 55 H1040" stroke="#62e6e3" stroke-width="3"/>
+              <g fill="#0d1b2e" stroke="#62e6e3" stroke-width="2"><circle cx="100" cy="55" r="13"/><circle cx="300" cy="55" r="13"/><circle cx="510" cy="55" r="13"/><circle cx="730" cy="55" r="13"/><circle cx="950" cy="55" r="13"/></g>
+              <g fill="#e8f0fb" text-anchor="middle"><text x="100" y="91">turn/start</text><text x="300" y="91">step/start</text><text x="510" y="91">assistant/message</text><text x="730" y="91">tool/result</text><text x="950" y="91">turn/end</text></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecosystem">
+      <div class="wrap">
+        <div class="section-kicker">04 · Ecosystem</div>
+        <h2>能力按领域拆分，按需组合</h2>
+        <p class="section-intro">仓库采用 pnpm workspace 管理多个 <code>@deepseek-ai/dsh-*</code> 包。每个包围绕一个清晰职责提供插件、服务、provider 或 consumer；完整职责和 API 以各包 README 为准。</p>
+        <div class="matrix">
+          <article class="panel card"><div class="label">Core Spine</div><h3>Agent 核心</h3><p>session、system-prompt、tools、agent、agent-loop、scope 共同组成产品 API 主干。</p></article>
+          <article class="panel card"><div class="label">Model</div><h3>LLM 能力</h3><p>抽象消息与流式事件，并允许接入 DeepSeek 或其他 provider。</p></article>
+          <article class="panel card"><div class="label">Execution</div><h3>执行世界</h3><p>shell、subprocess、terminal、filesystem、LSP、sandbox 和 code-runtime。</p></article>
+          <article class="panel card"><div class="label">Knowledge</div><h3>上下文与技能</h3><p>workspace instructions、时间上下文、session reference、skill catalog 与加载器。</p></article>
+          <article class="panel card"><div class="label">Orchestration</div><h3>协作与工作流</h3><p>subagent、workflow、jobs、goal、plan、todo 和 compaction。</p></article>
+          <article class="panel card"><div class="label">Web</div><h3>联网能力</h3><p>web search/fetch capability 以及 DeepSeek、Exa、Perplexity 等搜索 provider。</p></article>
+          <article class="panel card"><div class="label">Product</div><h3>数据与配置</h3><p>session persistence、storage、settings、credentials、attachments、telemetry。</p></article>
+          <article class="panel card"><div class="label">Clients</div><h3>接入方式</h3><p>Web UI、CLI、JSON-RPC SDK、Agent Client Protocol，以及 Claude Code / Codex hooks。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="quick-start">
+      <div class="wrap">
+        <div class="section-kicker">05 · Quick Start</div>
+        <h2>三步运行开发预览版</h2>
+        <div class="split">
+          <div class="terminal"><span class="comment"># 从 npm 启动 Web UI</span><br><span class="prompt">$</span> npx @deepseek-ai/dsh web<br><span class="out">Web UI → http://127.0.0.1:3080</span><br><br><span class="comment"># 从源码运行</span><br><span class="prompt">$</span> git clone https://github.com/deepseek-ai/deepseek-harness.git<br><span class="prompt">$</span> cd deepseek-harness<br><span class="prompt">$</span> pnpm install<br><span class="prompt">$</span> pnpm run build<br><span class="prompt">$</span> pnpm dsh web</div>
+          <div class="panel card"><div class="label">适合谁</div><h3>应用开发者</h3><p>通过配置和 profile 组装一个带模型、工具、审批和持久化的 Agent 应用。</p><h3 style="margin-top:20px">插件开发者</h3><p>实现一个 Service Definition、Provider 或 Consumer，并将新能力接入 Cordis context。</p><h3 style="margin-top:20px">平台与自动化开发者</h3><p>使用 JSON-RPC 或 ACP 把 dsh 接入 IDE、自动化平台或其他宿主。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="for-developers">
+      <div class="wrap">
+        <div class="section-kicker">06 · Developer View</div>
+        <h2>从哪里开始读代码</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>目标</th><th>入口</th><th>你会看到什么</th></tr></thead>
+            <tbody>
+              <tr><td>理解系统设计</td><td><a href="docs/architecture.md">docs/architecture.md</a></td><td>Cordis、profile/bundle、核心包、turn flow、session log、能力 seam 与扩展点。</td></tr>
+              <tr><td>了解包的职责</td><td><a href="packages/README.md">packages/README.md</a></td><td>按领域划分的 workspace 组，以及 Service Definition / Provider / Consumer 的依赖原则。</td></tr>
+              <tr><td>编写新包</td><td><a href="docs/cookbook/adding-a-package.md">adding-a-package.md</a></td><td>命名、目录、导出、README、测试和注册流程。</td></tr>
+              <tr><td>编写模型工具</td><td><a href="docs/cookbook/adding-a-tool.md">adding-a-tool.md</a></td><td>工具 schema、执行管线、渲染意图和 model-visible 行为。</td></tr>
+              <tr><td>查看完整配置</td><td><a href="docs/config-catalog.md">config-catalog.md</a></td><td>由源码生成的 Cordis 配置字段目录；不要手工修改生成区域。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="timeline" style="margin-top:38px">
+          <div class="timeline-item"><span>CONTEXT</span><h3>插件获得共享 Context</h3><p>服务注册到 context，监听事件或挂载 reversible effect；卸载时贡献可以撤销。</p></div>
+          <div class="timeline-item"><span>CAPABILITY</span><h3>能力遵循三角色</h3><p>Service Definition 定义接口，Provider 提供实现，Consumer 使用接口（常见形式是 model-facing tool）。</p></div>
+          <div class="timeline-item"><span>OBSERVABILITY</span><h3>事实进入事件日志</h3><p>只要内容对模型可见，就必须能从 session log 重建；这让恢复、回放和 UI 投影共享同一事实来源。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="links">
+      <div class="wrap">
+        <div class="panel cta">
+          <div class="section-kicker">07 · Explore Further</div>
+          <h2>继续探索 DeepSeek Harness</h2>
+          <p>项目当前处于 developer preview，接口和配置仍可能发生不兼容变化。请以仓库中的最新文档、package README 和生成目录为准。</p>
+          <a class="button" href="README.md">阅读项目 README →</a>
+          <p style="margin-top:22px;font-size:.9rem"><a href="https://github.com/deepseek-ai/deepseek-harness">GitHub</a> · <a href="docs/user/guide/index.md">Web UI 指南</a> · <a href="docs/development.md">开发指南</a> · <a href="https://discord.gg/Ycq5dCaS4">Discord 社区</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">DeepSeek Harness 项目介绍 · 内容依据当前仓库文档整理 · <a href="#top">返回顶部 ↑</a></div></footer>
+</body>
+</html>
